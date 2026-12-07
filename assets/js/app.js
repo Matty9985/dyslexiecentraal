@@ -247,11 +247,13 @@
   });
   // Zoekveld in de hero opent de zoekervaring
   var heroForm = $('[data-hero-search]');
-  if (heroForm) {
+  // Openen op 'click' (niet op pointerdown): dan mag de browser de focus verplaatsen en gaat
+  // het toetsenbord op telefoons (iOS/Android) ook echt open. Zonder zoekvenster blijft het een gewoon veld.
+  if (heroForm && dlg && sInput) {
     var heroInput = $('input', heroForm);
-    heroInput.addEventListener('pointerdown', function (e) { e.preventDefault(); openSearch(heroInput.value); });
+    heroInput.addEventListener('click', function () { var v = heroInput.value; heroInput.value = ''; openSearch(v); });
     heroInput.addEventListener('input', function () { var v = heroInput.value; heroInput.value = ''; openSearch(v); });
-    heroForm.addEventListener('submit', function (e) { e.preventDefault(); openSearch(heroInput.value); });
+    heroForm.addEventListener('submit', function (e) { e.preventDefault(); var v = heroInput.value; heroInput.value = ''; openSearch(v); });
   }
 
   /* ---------------- Toetsenbord ---------------- */
