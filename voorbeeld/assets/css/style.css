@@ -1062,6 +1062,14 @@ a.is-ext:focus-visible .icon { opacity: 1; }
 .chat-src { display: inline-flex; align-items: center; gap: 6px; margin-top: 4px; font-weight: 700; color: var(--brand-strong); text-decoration: underline; text-underline-offset: 3px; }
 .chat-src .icon { width: 16px; height: 16px; }
 .chat-sub { margin-top: 6px !important; font-weight: 700; font-size: .92rem; color: var(--ink-2); }
+.chat-msg .chat-kort { margin: 0 0 10px; padding: 12px 14px; border-left: 4px solid var(--brand); border-radius: 4px 12px 12px 4px; background: var(--card); font-size: 1rem; }
+.chat-lead { font-size: .92rem; color: var(--ink-2); }
+.chat-card-x .chat-sub-h { margin: 12px 0 4px; font-weight: 800; color: var(--ink); }
+.chat-card-x .chat-sub-h:first-child { margin-top: 0; }
+.chat-part { margin: 4px 0 12px; }
+.chat-part + .chat-part { padding-top: 12px; border-top: 1px dashed var(--line-2); }
+.chat-msg .chat-part-q { display: flex; gap: 8px; align-items: baseline; margin-bottom: 6px; font-weight: 800; }
+.chat-part-q span { flex: none; display: grid; place-items: center; width: 22px; height: 22px; border-radius: 50%; background: var(--solid); color: var(--on-solid); font-size: .8rem; }
 .chat-chips { display: flex; flex-wrap: wrap; gap: 8px; margin: 4px 0 8px; }
 .chat-chip { padding: 8px 12px; border: 1px solid var(--line-2); border-radius: 12px; background: var(--card); color: var(--ink); font: inherit; font-size: .92rem; line-height: 1.35; text-align: left; cursor: pointer; }
 .chat-chip:hover { border-color: var(--brand); background: var(--bg-tint); }
