@@ -282,10 +282,19 @@
     return '<article class="chat-card"><p class="chat-card-t">' + esc(d.t) + (d.h && d.h !== d.t ? ' <span>› ' + esc(d.h) + '</span>' : '') + '</p>' +
       '<div class="chat-card-x">' + parts.map(function (p) { return body(p.x, groups); }).join('') + '</div>' + src(d) + '</article>';
   }
+  // Label van een suggestie: het kopje dat een vraag is (zonder nummer), anders het laatste kopje of de paginatitel.
+  function label_(d) {
+    var hp = d.h ? d.h.split(' › ') : [];
+    var q = hp.filter(function (p) { return /\?$/.test(p); }).pop();
+    var l = q || (hp.length ? d.t + ' › ' + hp[hp.length - 1] : d.t);
+    return l.replace(/^\d+\.\s*/, '');
+  }
   function chips(list, cls) {
+    var seen = {};
+    list = list.filter(function (r) { var l = label_(r.d); if (seen[l]) return false; seen[l] = 1; return true; });
     return '<div class="chat-chips' + (cls ? ' ' + cls : '') + '">' + list.map(function (r) {
-      var label = r.d.h && r.d.h.length > 4 ? r.d.h : r.d.t;
-      return '<button type="button" class="chat-chip" data-doc="' + r.d.i + '">' + esc(label.length > 70 ? label.slice(0, 68).replace(/\s+\S*$/, '') + '…' : label) + '</button>';
+      var label = label_(r.d);
+      return '<button type="button" class="chat-chip" data-doc="' + r.d.i + '">' + esc(label.length > 110 ? label.slice(0, 108).replace(/\s+\S*$/, '') + '…' : label) + '</button>';
     }).join('') + '</div>';
   }
   var SUGGEST = ['Wie betaalt het dyslexieonderzoek?', 'Wat is EED?', 'Welke hulpmiddelen zijn er bij examens?', 'Wat moet school aanleveren in het leerlingdossier?'];
@@ -294,7 +303,7 @@
     if (a.kind === 'empty') return '<p>Typ een vraag of een paar woorden, bijvoorbeeld <em>vergoeding onderzoek</em>.</p>';
     if (a.kind === 'none') {
       var unknown = (a.groups || []).filter(function (g) { return !g.known; }).map(function (g) { return g.raw; });
-      return '<p><strong>Hier vond ik niets over op dyslexiecentraal.nl.</strong>' + (unknown.length ? ' De woorden <em>' + esc(unknown.slice(0, 3).join(', ')) + '</em> komen er niet in voor.' : '') + '</p>' +
+      return '<p><strong>Hier vond ik niets over op dyslexiecentraal.nl.</strong>' + (unknown.length === 1 ? ' Het woord <em>' + esc(unknown[0]) + '</em> komt er niet in voor.' : unknown.length ? ' De woorden <em>' + esc(unknown.slice(0, 3).join(', ')) + '</em> komen er niet in voor.' : '') + '</p>' +
         '<p>Probeer het met andere of minder woorden, bijvoorbeeld <em>onderzoek</em>, <em>vergoeding</em>, <em>hulpmiddelen</em> of <em>examen</em>. Of kies een veelgestelde vraag:</p>' +
         '<div class="chat-chips">' + SUGGEST.map(function (s) { return '<button type="button" class="chat-chip" data-q="' + esc(s) + '">' + esc(s) + '</button>'; }).join('') + '</div>' +
         '<p class="chat-note">Staat je vraag er niet bij? Neem <a href="contact.html">contact</a> op met Dyslexie Centraal.</p>';
@@ -386,7 +395,8 @@
     el.hidden = true;
     document.documentElement.classList.remove('chat-open');
     if (fab) fab.setAttribute('aria-expanded', 'false');
-    (opener && opener.focus ? opener : fab || document.body).focus();
+    var back = opener && opener !== document.body && document.contains(opener) && opener.offsetParent !== null ? opener : fab;
+    if (back) back.focus();
   }
   el.querySelector('[data-chat-close]').addEventListener('click', close);
   el.addEventListener('keydown', function (e) { if (e.key === 'Escape') { e.preventDefault(); e.stopPropagation(); close(); } });
