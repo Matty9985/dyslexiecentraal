@@ -170,6 +170,13 @@
     return html.replace(re, '<mark>$1</mark>');
   }
   var active = -1;
+  // Rij onder de zoekresultaten: dezelfde vraag aan de zoekhulp stellen (zoekt in alle teksten van dyslexiecentraal.nl).
+  function askRow(q) {
+    if (!document.querySelector('[data-chat-open]') || q.trim().length < 3) return '';
+    return '<button type="button" class="sr-ask" data-chat-ask="' + escapeHtml(q.trim()) + '">' +
+      '<span class="ic tone-coral"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M7.9 20A9 9 0 1 0 4 16.1L2 22Z"/><path d="M8 12h.01"/><path d="M12 12h.01"/><path d="M16 12h.01"/></svg></span>' +
+      '<span><strong>Vraag het de zoekhulp</strong><small>Zoekt in alle teksten van dyslexiecentraal.nl naar “' + escapeHtml(q.trim()) + '”</small></span></button>';
+  }
   function renderResults(q) {
     if (!sResults) return;
     active = -1;
@@ -182,7 +189,7 @@
       list = search(q);
       if (!list.length) {
         var sug = idx().filter(function (it) { return it.pop; }).slice(0, 4).map(function (it) { return { it: it }; });
-        sResults.innerHTML = '<div class="sr-empty"><p><strong>Geen resultaten voor “' + escapeHtml(q) + '”.</strong></p><p>Probeer andere woorden, bekijk <a href="vragen.html">alle vragen</a> of <a href="contact.html">stel je vraag aan ons</a>.</p></div>' +
+        sResults.innerHTML = '<div class="sr-empty"><p><strong>Geen resultaten voor “' + escapeHtml(q) + '”.</strong></p><p>Probeer andere woorden, bekijk <a href="vragen.html">alle vragen</a> of <a href="contact.html">stel je vraag aan ons</a>.</p></div>' + askRow(q) +
           (sug.length ? '<p class="sr-group">Veelgestelde vragen</p>' + sug.map(function (r) { return itemHtml(r, ''); }).join('') + '<p class="sr-more"><a href="vragen.html">Alle vragen bekijken</a></p>' : '');
         return;
       }
@@ -192,7 +199,7 @@
         html += '<p class="sr-group">' + TYPE_META[type].label + '</p>' + g.map(function (r) { return itemHtml(r, q); }).join('');
       });
     }
-    sResults.innerHTML = html;
+    sResults.innerHTML = html + (q.trim() ? askRow(q) : '');
     function itemHtml(r, qq) {
       var it = r.it, m = TYPE_META[it.type];
       return '<a class="sr-item' + (it.type === 'Antwoord' ? ' is-answer' : '') + '" role="option" aria-selected="false" href="' + escapeHtml(it.u) + '">' +
@@ -609,3 +616,48 @@
   window.addEventListener('resize', function () { if (cur) place(cur); });
 })();
 /* ---------------- Begrippen (einde) ---------------- */
+
+/* ---------------- Zoekhulp (chat) ----------------
+   De kennisbank (kennis.js, ±1,3 MB) en de zoekhulp (chat.js) worden pas geladen als iemand de zoekhulp opent. */
+(function () {
+  var fab = document.querySelector('[data-chat-open]');
+  if (!fab) return;
+  fab.hidden = false;
+  var me = document.querySelector('script[src*="assets/js/app.js"]');
+  var ver = me && me.getAttribute('src').indexOf('?') > -1 ? me.getAttribute('src').slice(me.getAttribute('src').indexOf('?')) : '';
+  var state = 0, queue = [];
+  function load(src) {
+    return new Promise(function (ok, fail) {
+      var s = document.createElement('script');
+      s.src = 'assets/js/' + src + ver; s.async = true;
+      s.onload = ok; s.onerror = fail;
+      document.head.appendChild(s);
+    });
+  }
+  function ensure(then) {
+    if (state === 2) { then(); return; }
+    queue.push(then);
+    if (state === 1) return;
+    state = 1;
+    fab.classList.add('is-loading'); fab.setAttribute('aria-busy', 'true');
+    Promise.all([load('kennis.js'), load('chat.js')]).then(function () {
+      state = 2; fab.classList.remove('is-loading'); fab.removeAttribute('aria-busy');
+      var q = queue; queue = []; q.forEach(function (f) { f(); });
+    }, function () {
+      state = 0; fab.classList.remove('is-loading'); fab.removeAttribute('aria-busy'); queue = [];
+      var t = document.createElement('div'); t.className = 'toast'; t.setAttribute('role', 'status'); t.textContent = 'De zoekhulp kon niet laden. Probeer het opnieuw.';
+      document.body.appendChild(t); setTimeout(function () { t.remove(); }, 2600);
+    });
+  }
+  window.openZoekhulp = function (q) { ensure(function () { window.DCChat.open(q); }); };
+  fab.addEventListener('click', function () { ensure(function () { window.DCChat.toggle(); }); });
+  document.addEventListener('click', function (e) {
+    var b = e.target.closest && e.target.closest('[data-chat-ask]');
+    if (!b) return;
+    e.preventDefault();
+    var q = b.getAttribute('data-chat-ask');
+    var sc = document.querySelector('#zoeken:not([hidden]) [data-search-close]'); if (sc) sc.click();
+    window.openZoekhulp(q);
+  });
+})();
+/* ---------------- Zoekhulp (einde) ---------------- */

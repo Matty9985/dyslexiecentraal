@@ -1024,3 +1024,66 @@ a.is-ext:focus-visible .icon { opacity: 1; }
 .begrip:target { background: var(--bg-tint); }
 .begrip dt { font-weight: 700; }
 .begrip dd { margin: 4px 0 0; max-width: 70ch; }
+
+/* ---------------- Zoekhulp (chat) ---------------- */
+.chat-fab { position: fixed; right: calc(20px + env(safe-area-inset-right, 0px)); bottom: calc(20px + env(safe-area-inset-bottom, 0px)); z-index: 31; display: inline-flex; align-items: center; gap: 8px; min-height: 52px; padding: 0 20px 0 16px; border: 0; border-radius: 999px; background: var(--solid); color: var(--on-solid); font: inherit; font-weight: 700; box-shadow: var(--shadow-lg); cursor: pointer; }
+.chat-fab .icon { width: 22px; height: 22px; }
+.chat-fab:hover { background: var(--navy-2); }
+.chat-fab.is-loading { cursor: progress; opacity: .85; }
+.chat-fab.is-loading .icon { animation: chat-pulse 1s ease-in-out infinite; }
+@keyframes chat-pulse { 50% { opacity: .35; } }
+.chat-fab:not([hidden]) ~ .to-top, .to-top:has(~ .chat-fab:not([hidden])) { bottom: calc(84px + env(safe-area-inset-bottom, 0px)); }
+.chat-open .chat-fab { display: none; }
+.chat { position: fixed; right: calc(20px + env(safe-area-inset-right, 0px)); bottom: calc(20px + env(safe-area-inset-bottom, 0px)); z-index: 88; display: flex; flex-direction: column; width: min(420px, calc(100vw - 40px)); height: min(640px, calc(100vh - 120px)); height: min(640px, calc(100dvh - 120px)); border: 1px solid var(--line); border-radius: var(--radius); background: var(--card); color: var(--ink); box-shadow: var(--shadow-lg); overflow: hidden; animation: pop .18s ease-out; }
+.chat[hidden] { display: none; }
+.chat-head { display: flex; align-items: center; gap: 4px; padding: 14px 10px 14px 18px; background: var(--solid); color: var(--on-solid); }
+.chat-head > div { flex: 1; min-width: 0; }
+.chat-t { margin: 0; font-weight: 800; font-size: 1.05rem; }
+.chat-st { margin: 2px 0 0; font-size: .85rem; opacity: .85; line-height: 1.35; }
+.chat-btn { display: grid; place-items: center; width: 40px; height: 40px; border: 0; border-radius: 10px; background: transparent; color: inherit; cursor: pointer; }
+.chat-btn:hover { background: rgba(255, 255, 255, .12); }
+.chat-btn .icon { width: 20px; height: 20px; }
+.chat-log { flex: 1; overflow-y: auto; overscroll-behavior: contain; padding: 16px; display: flex; flex-direction: column; gap: 12px; background: var(--bg-soft); }
+.chat-log:focus { outline: none; }
+.chat-msg { max-width: 100%; line-height: 1.55; }
+.chat-msg p { margin: 0 0 8px; }
+.chat-msg p:last-child { margin-bottom: 0; }
+.chat-msg.me { align-self: flex-end; max-width: 85%; padding: 9px 14px; border-radius: 16px 16px 4px 16px; background: var(--solid); color: var(--on-solid); }
+.chat-msg.bot { align-self: flex-start; width: 100%; }
+.chat-msg.bot > p { padding: 0 2px; }
+.chat-card { margin: 4px 0 8px; padding: 14px 16px; border: 1px solid var(--line); border-radius: 14px; background: var(--card); }
+.chat-card-t { margin: 0 0 8px !important; font-weight: 700; font-size: .92rem; color: var(--ink-2); line-height: 1.4; }
+.chat-card-t span { font-weight: 600; color: var(--ink); }
+.chat-card-x { font-size: .98rem; }
+.chat-card-x p { margin: 0 0 8px; }
+.chat-card-x ul { margin: 0 0 8px; padding-left: 1.2em; }
+.chat-card-x li { margin: 2px 0; }
+.chat-card-x mark { background: var(--t-sun-bg); color: inherit; border-radius: 3px; padding: 0 1px; }
+.chat-src { display: inline-flex; align-items: center; gap: 6px; margin-top: 4px; font-weight: 700; color: var(--brand-strong); text-decoration: underline; text-underline-offset: 3px; }
+.chat-src .icon { width: 16px; height: 16px; }
+.chat-sub { margin-top: 6px !important; font-weight: 700; font-size: .92rem; color: var(--ink-2); }
+.chat-chips { display: flex; flex-wrap: wrap; gap: 8px; margin: 4px 0 8px; }
+.chat-chip { padding: 8px 12px; border: 1px solid var(--line-2); border-radius: 12px; background: var(--card); color: var(--ink); font: inherit; font-size: .92rem; line-height: 1.35; text-align: left; cursor: pointer; }
+.chat-chip:hover { border-color: var(--brand); background: var(--bg-tint); }
+.chat-note { font-size: .9rem; color: var(--ink-2); }
+.chat-form { display: flex; gap: 8px; padding: 12px; border-top: 1px solid var(--line); background: var(--card); }
+.chat-form input { flex: 1; min-width: 0; min-height: 46px; padding: 0 14px; border: 1px solid var(--line-2); border-radius: 12px; background: var(--bg); color: var(--ink); font: inherit; font-size: 1rem; }
+.chat-form input:focus { outline: 2px solid var(--focus); outline-offset: 1px; border-color: transparent; }
+.chat-send { display: grid; place-items: center; width: 46px; height: 46px; flex: none; border: 0; border-radius: 12px; background: var(--brand-strong); color: #fff; cursor: pointer; }
+.chat-send:hover { background: var(--brand-hover); }
+.chat-send .icon { width: 20px; height: 20px; }
+.chat-foot { margin: 0; padding: 0 12px 10px; background: var(--card); font-size: .78rem; color: var(--ink-3); text-align: center; }
+.sr-ask { display: flex; gap: 12px; align-items: flex-start; width: 100%; margin-top: 8px; padding: 12px; border: 1px dashed var(--line-2); border-radius: 12px; background: transparent; color: var(--ink); font: inherit; text-align: left; cursor: pointer; }
+.sr-ask:hover { background: var(--bg-soft); border-style: solid; }
+.sr-ask .ic { width: 36px; height: 36px; border-radius: 10px; }
+.sr-ask .ic .icon { width: 18px; height: 18px; }
+.sr-ask strong { display: block; font-weight: 700; line-height: 1.35; }
+.sr-ask small { display: block; color: var(--ink-2); font-size: .9rem; line-height: 1.45; margin-top: 3px; }
+@media (max-width: 640px) {
+  .chat-fab { padding: 0 16px 0 14px; min-height: 48px; }
+  .chat { inset: 0; width: auto; height: auto; border: 0; border-radius: 0; padding-top: env(safe-area-inset-top, 0px); padding-bottom: env(safe-area-inset-bottom, 0px); background: var(--solid); }
+  .chat-log, .chat-form, .chat-foot { background-clip: padding-box; }
+  .chat-open, .chat-open body { overflow: hidden; }
+}
+@media print { .chat-fab, .chat { display: none !important; } }
+/* ---------------- Zoekhulp (einde) ---------------- */
