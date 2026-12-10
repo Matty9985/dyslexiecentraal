@@ -532,7 +532,7 @@
       synth.speak(u);
     };
     var setUi = function (on) {
-      readBtns.forEach(function (b) { b.setAttribute('aria-pressed', String(on)); var s = $('span', b); if (s) s.textContent = on ? 'Stop voorlezen' : 'Lees voor'; });
+      readBtns.forEach(function (b) { b.setAttribute('aria-pressed', String(on)); var s = $('span', b); if (s) s.textContent = on ? 'Stop voorlezen' : (b.getAttribute('data-label') || 'Lees voor'); });
       if (bar) bar.hidden = !on;
     };
     var startReading = function () {

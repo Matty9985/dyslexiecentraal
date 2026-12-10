@@ -1004,7 +1004,7 @@ a.stretched.is-ext .icon { display: inline-block; vertical-align: -.1em; margin-
 a.is-ext:focus-visible .icon { opacity: 1; }
 
 /* ---------- Begrippen ---------- */
-.term { display: inline; font: inherit; color: inherit; letter-spacing: inherit; word-spacing: inherit; line-height: inherit; text-align: inherit; background: none; border: 0; padding: 0; margin: 0; border-radius: 3px; cursor: help; text-decoration: underline dotted var(--brand); text-decoration-thickness: 1.5px; text-underline-offset: .22em; }
+.term { display: inline; font: inherit; color: inherit; letter-spacing: inherit; word-spacing: inherit; line-height: inherit; text-align: inherit; background: none; border: 0; padding: 0; margin: 0; border-radius: 3px; cursor: help; text-decoration: underline solid var(--brand); text-decoration-thickness: 2px; text-underline-offset: .25em; text-decoration-skip-ink: none; }
 .term:hover { text-decoration-style: solid; }
 .term[aria-expanded="true"] { background: var(--bg-tint); }
 .term:focus-visible { outline: 2px solid var(--focus); outline-offset: 2px; }
@@ -1100,3 +1100,13 @@ a.is-ext:focus-visible .icon { opacity: 1; }
 }
 @media print { .chat-fab, .chat { display: none !important; } }
 /* ---------------- Zoekhulp (einde) ---------------- */
+
+/* ---------- Grote voorleesknop bovenaan elke pagina ---------- */
+.read-cta { display: inline-flex; align-items: center; gap: 12px; margin: 4px 0 20px; min-height: 56px; padding: .7em 1.5em .7em 1.1em; border: 2px solid var(--brand-strong); border-radius: 999px; background: var(--card); color: var(--brand-strong); font: inherit; font-size: 1.15rem; font-weight: 700; cursor: pointer; box-shadow: 0 2px 0 color-mix(in srgb, var(--brand-strong) 25%, transparent); }
+.read-cta .icon { width: 28px; height: 28px; flex: none; }
+.read-cta:hover { background: var(--bg-tint); }
+.read-cta:focus-visible { outline: 3px solid var(--focus); outline-offset: 3px; }
+.read-cta[aria-pressed="true"] { background: var(--brand-strong); color: var(--card); }
+.read-cta[hidden] { display: none; }
+.hero .read-cta { margin: 0 0 22px; }
+@media (max-width: 640px) { .read-cta { width: 100%; justify-content: center; } }
