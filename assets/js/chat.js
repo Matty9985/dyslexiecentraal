@@ -4,6 +4,9 @@
 (function (root) {
   'use strict';
   var HOST = 'https://dyslexiecentraal.nl';
+  // Op een losse pagina (data-chat-inline, bijvoorbeeld op een andere site) wijst "contact" naar dyslexiecentraal.nl zelf.
+  var INLINE = typeof document !== 'undefined' && document.querySelector('[data-chat-inline]');
+  var CONTACT = INLINE ? HOST + '/contact' : 'contact.html';
 
   /* ---------- Taal ---------- */
   function norm(s) { return String(s || '').toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g, '').replace(/[^a-z0-9]+/g, ' ').trim().replace(/\bhoe lang\b/g, 'hoelang').replace(/\bnie\b/g, 'niet').replace(/\bipv\b/g, 'in plaats van').replace(/\bmn\b/g, 'mijn'); }
@@ -530,7 +533,7 @@
       return renderNone(a) +
         '<p>Probeer het met andere of minder woorden, bijvoorbeeld <em>onderzoek</em>, <em>vergoeding</em>, <em>hulpmiddelen</em> of <em>examen</em>. Of kies een veelgestelde vraag:</p>' +
         '<div class="chat-chips">' + SUGGEST.map(function (s) { return '<button type="button" class="chat-chip" data-q="' + esc(s) + '">' + esc(s) + '</button>'; }).join('') + '</div>' +
-        '<p class="chat-note">Staat je vraag er niet bij? Neem <a href="contact.html">contact</a> op met Dyslexie Centraal.</p>';
+        '<p class="chat-note">Staat je vraag er niet bij? Neem <a href="' + CONTACT + '">contact</a> op met Dyslexie Centraal.</p>';
     }
     a.q0 = q || '';
     return renderOne(a, false);
@@ -561,7 +564,12 @@
     '<input id="chat-in" type="text" enterkeyhint="send" placeholder="Typ je vraag…" maxlength="300">' +
     '<button type="submit" class="chat-send" aria-label="Versturen"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="m5 12 7-7 7 7"/><path d="M12 19V5"/></svg></button></form>' +
     '<p class="chat-foot">Automatische zoekhulp, geen persoonlijk advies.</p>';
-  document.body.appendChild(el);
+  if (INLINE) {
+    // Losse pagina: het gesprek staat vast in de pagina, zonder sluitknop.
+    el.hidden = false; el.className = 'chat chat-inline'; el.removeAttribute('role');
+    el.querySelector('[data-chat-close]').remove();
+    INLINE.appendChild(el);
+  } else document.body.appendChild(el);
   var log = el.querySelector('.chat-log'), form = el.querySelector('form'), input = el.querySelector('input');
 
   function welcome() {
@@ -618,8 +626,8 @@
     var back = opener && opener !== document.body && document.contains(opener) && opener.offsetParent !== null ? opener : fab;
     if (back) back.focus();
   }
-  el.querySelector('[data-chat-close]').addEventListener('click', close);
-  el.addEventListener('keydown', function (e) { if (e.key === 'Escape') { e.preventDefault(); e.stopPropagation(); close(); } });
+  if (!INLINE) el.querySelector('[data-chat-close]').addEventListener('click', close);
+  el.addEventListener('keydown', function (e) { if (e.key === 'Escape' && !INLINE) { e.preventDefault(); e.stopPropagation(); close(); } });
   root.DCChat.open = function (q) { open(); if (q) send(q); };
   root.DCChat.close = close;
   root.DCChat.toggle = function () { if (el.hidden) open(); else close(); };
